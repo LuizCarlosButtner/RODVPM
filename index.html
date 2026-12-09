@@ -1749,9 +1749,9 @@
       class="flex-1 relative flex justify-center items-center px-4 md:px-16 overflow-hidden select-none cursor-grab active:cursor-grabbing"
       style="touch-action: pan-y;">
       <!-- Botão Voltar -->
-      <button onclick="prevImage()"
-        class="absolute left-4 md:left-8 p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition-colors z-10">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <button type="button" onclick="prevImage()" aria-label="Foto anterior"
+        class="absolute left-1.5 md:left-4 w-6 h-11 flex items-center justify-center rounded-md bg-black/45 hover:bg-black/65 text-white transition-colors z-10">
+        <svg class="w-4 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
         </svg>
       </button>
@@ -1765,9 +1765,9 @@
       </picture>
 
       <!-- Botão Avançar -->
-      <button onclick="nextImage()"
-        class="absolute right-4 md:right-8 p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition-colors z-10">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <button type="button" onclick="nextImage()" aria-label="Próxima foto"
+        class="absolute right-1.5 md:right-4 w-6 h-11 flex items-center justify-center rounded-md bg-black/45 hover:bg-black/65 text-white transition-colors z-10">
+        <svg class="w-4 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
         </svg>
       </button>
