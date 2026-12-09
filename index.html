@@ -238,6 +238,120 @@
         padding-right: 0 !important;
       }
     }
+
+    /* Pilhas de fotos sem borda branca (Modal de Maquetes Profissionais) */
+    .pilha-fotos {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .camada-foto {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out;
+      will-change: transform;
+    }
+
+    .camada-tras-1 {
+      z-index: 1;
+      transform: translate3d(-5px, 4px, 0) rotate(-6deg) scale(0.93);
+      filter: brightness(0.76);
+    }
+
+    .camada-tras-2 {
+      z-index: 2;
+      transform: translate3d(5px, 3px, 0) rotate(5deg) scale(0.95);
+      filter: brightness(0.86);
+    }
+
+    .camada-frente {
+      z-index: 3;
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+
+    @media (hover: hover) {
+      .pacote-pilha-cartao:hover .camada-tras-1 {
+        transform: translate3d(-10px, 5px, 0) rotate(-9deg) scale(0.94);
+      }
+
+      .pacote-pilha-cartao:hover .camada-tras-2 {
+        transform: translate3d(10px, 4px, 0) rotate(8deg) scale(0.96);
+      }
+
+      .pacote-pilha-cartao:hover .camada-frente {
+        transform: translate3d(0, -4px, 0) scale(1.02);
+      }
+    }
+
+    .pilha-fotos.espalhando .camada-tras-1 {
+      transform: translate3d(-24%, 14%, 0) rotate(-14deg) scale(0.92);
+      opacity: 0.9;
+    }
+
+    .pilha-fotos.espalhando .camada-tras-2 {
+      transform: translate3d(24%, 14%, 0) rotate(14deg) scale(0.92);
+      opacity: 0.9;
+    }
+
+    .pilha-fotos.espalhando .camada-frente {
+      transform: translate3d(0, -6%, 0) scale(1.05);
+    }
+
+    @keyframes reagruparCamadaTras1 {
+      from {
+        transform: translate3d(-24%, 14%, 0) rotate(-14deg) scale(0.92);
+        opacity: 0.85;
+      }
+      to {
+        transform: translate3d(-5px, 4px, 0) rotate(-6deg) scale(0.93);
+        opacity: 1;
+      }
+    }
+
+    @keyframes reagruparCamadaTras2 {
+      from {
+        transform: translate3d(24%, 14%, 0) rotate(14deg) scale(0.92);
+        opacity: 0.85;
+      }
+      to {
+        transform: translate3d(5px, 3px, 0) rotate(5deg) scale(0.95);
+        opacity: 1;
+      }
+    }
+
+    @keyframes reagruparCamadaFrente {
+      from {
+        transform: translate3d(0, -6%, 0) scale(1.05);
+      }
+      to {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .pilha-fotos.reagrupando .camada-tras-1 {
+        animation: reagruparCamadaTras1 280ms ease-out both;
+      }
+
+      .pilha-fotos.reagrupando .camada-tras-2 {
+        animation: reagruparCamadaTras2 280ms ease-out both;
+      }
+
+      .pilha-fotos.reagrupando .camada-frente {
+        animation: reagruparCamadaFrente 280ms ease-out both;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .camada-foto {
+        transition: none;
+      }
+    }
   </style>
 
   <!-- Microsoft Clarity -->
@@ -1726,6 +1840,32 @@
       <use href="#icone-whatsapp" />
     </svg>
   </a>
+
+  <!-- Modal de Pacotes Empilhados (Maquetes Profissionais) -->
+  <div id="modalPacotesPro" class="fixed inset-0 z-50 bg-[#0f1115]/95 hidden flex-col" role="dialog" aria-modal="true"
+    aria-labelledby="tituloPacotesPro">
+    <!-- Cabeçalho do Modal de Pacotes -->
+    <div class="flex justify-between items-center px-5 sm:px-8 py-4 border-b border-white/10 shrink-0">
+      <div class="flex items-baseline gap-2.5 min-w-0">
+        <h2 id="tituloPacotesPro" class="text-white text-base sm:text-lg font-bold tracking-wide truncate">
+          Maquetes Profissionais
+        </h2>
+        <span id="contadorPacotesPro" class="text-gray-400 text-xs sm:text-sm shrink-0"></span>
+      </div>
+      <button type="button" onclick="fecharModalPacotesPro()"
+        class="text-white text-sm font-bold tracking-widest hover:text-gray-400 transition-colors uppercase shrink-0 ml-4">
+        Fechar
+      </button>
+    </div>
+
+    <!-- Grade Vertical Mobile-First de Pilhas de Fotos -->
+    <div id="conteudoPacotesPro" class="flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 py-6 sm:py-8">
+      <div id="gradePacotesPro"
+        class="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-8 sm:gap-x-8 sm:gap-y-10 pb-8">
+        <!-- Os pacotes empilhados serão injetados via JavaScript -->
+      </div>
+    </div>
+  </div>
 
   <!-- Estrutura do Modal de Galeria (Inicialmente Oculto) -->
   <div id="galleryModal" class="fixed inset-0 z-50 bg-[#0f1115]/95 hidden flex-col">

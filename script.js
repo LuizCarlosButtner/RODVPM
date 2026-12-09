@@ -53,8 +53,7 @@ const imagePacks = [
         { caminho: "maquetes_pro/6_serena_tucuruvi/7_epuaec", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
         { caminho: "maquetes_pro/6_serena_tucuruvi/8_trhbip", larguras: [480, 900, 1440], largura: 1440, altura: 2165 }
     ],
-    // Projetos 7 (Centro Alimentício Maricá) e 8 (Studio Alfa) foram ocultados do site.
-    // As pastas de imagens continuam em img/*/maquetes_pro/ caso precisem voltar.
+    // Centro Alimentício Maricá e Studio Alfa foram movidos para os pacotes de Maquetes Profissionais.
     [
         { caminho: "maquetes_pro/9_museu_da_justica/1_dsc0141", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
         { caminho: "maquetes_pro/9_museu_da_justica/2_dsc0108", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
@@ -79,6 +78,10 @@ let indiceAtual = 0;
 let pacoteMiniaturasAtual = null;
 
 const modal = document.getElementById('galleryModal');
+const modalPacotesPro = document.getElementById('modalPacotesPro');
+const conteudoPacotesPro = document.getElementById('conteudoPacotesPro');
+const gradePacotesPro = document.getElementById('gradePacotesPro');
+const contadorPacotesPro = document.getElementById('contadorPacotesPro');
 const areaImagemModal = document.getElementById('areaImagemModal');
 const quadroImagemModal = document.getElementById('quadroImagemModal');
 const imagemPrincipalModal = document.getElementById('mainModalImage');
@@ -88,6 +91,11 @@ const contadorModal = document.getElementById('modalCounter');
 const containerMiniaturas = document.getElementById('thumbnailContainer');
 
 let ignorarProximoCliqueModal = false;
+let retornarParaPacotesPro = false;
+let indicePacoteProAtivo = null;
+let tituloPacoteAtual = '';
+let pacotesProMontados = false;
+let emTransicaoPacotePro = false;
 
 /**
  * Monta os srcsets AVIF/WebP e caminhos de miniatura com base nas resoluções reais do arquivo.
@@ -134,9 +142,12 @@ function montarFontesResponsivas(item) {
 /**
  * Abre o modal de galeria com qualquer pacote de fotos fornecido.
  */
-function abrirModalComPacote(pacote) {
+function abrirModalComPacote(pacote, opcoes = {}) {
     pacoteAtual = pacote;
     indiceAtual = 0;
+    retornarParaPacotesPro = Boolean(opcoes.retornarParaPacotesPro);
+    indicePacoteProAtivo = opcoes.indicePacotePro ?? null;
+    tituloPacoteAtual = opcoes.tituloPacote || '';
 
     modal.classList.remove('hidden');
     modal.classList.add('flex');
@@ -154,6 +165,20 @@ function esconderElementosModal() {
     restaurarPosicaoQuadroModal(false);
     modal.classList.add('hidden');
     modal.classList.remove('flex');
+
+    if (retornarParaPacotesPro && modalPacotesPro) {
+        const indiceRetorno = indicePacoteProAtivo;
+        retornarParaPacotesPro = false;
+        tituloPacoteAtual = '';
+        modalPacotesPro.classList.remove('hidden');
+        modalPacotesPro.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        animarReagrupamentoPacotePro(indiceRetorno);
+        return;
+    }
+
+    tituloPacoteAtual = '';
+    indicePacoteProAtivo = null;
     document.body.style.overflow = '';
 }
 
@@ -168,18 +193,25 @@ function closeModal() {
 window.addEventListener('popstate', () => {
     if (!modal.classList.contains('hidden')) {
         esconderElementosModal();
+    } else if (modalPacotesPro && !modalPacotesPro.classList.contains('hidden')) {
+        esconderModalPacotesPro();
     }
 });
 
 document.addEventListener('keydown', (evento) => {
-    if (modal.classList.contains('hidden')) return;
+    if (!modal.classList.contains('hidden')) {
+        if (evento.key === 'Escape') {
+            closeModal();
+        } else if (evento.key === 'ArrowRight') {
+            nextImage();
+        } else if (evento.key === 'ArrowLeft') {
+            prevImage();
+        }
+        return;
+    }
 
-    if (evento.key === 'Escape') {
-        closeModal();
-    } else if (evento.key === 'ArrowRight') {
-        nextImage();
-    } else if (evento.key === 'ArrowLeft') {
-        prevImage();
+    if (modalPacotesPro && !modalPacotesPro.classList.contains('hidden') && evento.key === 'Escape') {
+        fecharModalPacotesPro();
     }
 });
 
@@ -281,10 +313,14 @@ function configurarGestosModal() {
             if (atingiuTroca) {
                 if (deslocamentoArrasteX < 0) {
                     nextImage();
-                    animarEntradaFotoModal(36);
+                    if (!modal.classList.contains('hidden')) {
+                        animarEntradaFotoModal(36);
+                    }
                 } else {
                     prevImage();
-                    animarEntradaFotoModal(-36);
+                    if (!modal.classList.contains('hidden')) {
+                        animarEntradaFotoModal(-36);
+                    }
                 }
             } else {
                 restaurarPosicaoQuadroModal(true);
@@ -375,7 +411,9 @@ function atualizarConteudoModal() {
         imagemPrincipalModal.removeAttribute('height');
     }
 
-    contadorModal.innerText = `${indiceAtual + 1} de ${pacoteAtual.length}`;
+    contadorModal.innerText = tituloPacoteAtual
+        ? `${tituloPacoteAtual} • ${indiceAtual + 1} de ${pacoteAtual.length}`
+        : `${indiceAtual + 1} de ${pacoteAtual.length}`;
 
     if (pacoteMiniaturasAtual !== pacoteAtual) {
         construirMiniaturas();
@@ -385,6 +423,11 @@ function atualizarConteudoModal() {
 }
 
 function nextImage() {
+    if (retornarParaPacotesPro && indiceAtual >= pacoteAtual.length - 1) {
+        closeModal();
+        return;
+    }
+
     indiceAtual = (indiceAtual + 1) % pacoteAtual.length;
     atualizarConteudoModal();
 }
@@ -459,94 +502,237 @@ window.nextImage = nextImage;
 window.prevImage = prevImage;
 window.setMainImage = setMainImage;
 
-// ===== MODAL MAQUETES PROFISSIONAIS =====
-const imagePro2 = [
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro1", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro10", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro11", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro12", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro13", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro14", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro15", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro16", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro17", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro18", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro19", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro2", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro20", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro21", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro22", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro23", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro24", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro25", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro26", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro27", larguras: [480, 851], largura: 851, altura: 1280 },
+// ===== MODAL MAQUETES PROFISSIONAIS (ORGANIZADO POR PACOTES EMPILHADOS) =====
+const fotosCentroAlimenticioMarica = [
+    { caminho: "maquetes_pro/7_centro_alimenticio_marica/1_xbyjuw", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
+    { caminho: "maquetes_pro/7_centro_alimenticio_marica/2_dv8miz", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
+    { caminho: "maquetes_pro/7_centro_alimenticio_marica/3_nojxih", larguras: [480, 900, 1440], largura: 1440, altura: 1038 },
+    { caminho: "maquetes_pro/7_centro_alimenticio_marica/4_ksqbin", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
+    { caminho: "maquetes_pro/7_centro_alimenticio_marica/5_q2ien7", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
+    { caminho: "maquetes_pro/7_centro_alimenticio_marica/6_plgxvb", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
+    { caminho: "maquetes_pro/7_centro_alimenticio_marica/7_xvamxc", larguras: [480, 900, 1440], largura: 1440, altura: 958 }
+];
+
+const fotosStudioAlfa = [
+    { caminho: "maquetes_pro/8_studio_alfa/1_cyhyaa", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
+    { caminho: "maquetes_pro/8_studio_alfa/2_pl1ngo", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
+    { caminho: "maquetes_pro/8_studio_alfa/3_jznqeo", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
+    { caminho: "maquetes_pro/8_studio_alfa/4_pucpkc", larguras: [480, 900, 1440], largura: 1440, altura: 1725 },
+    { caminho: "maquetes_pro/8_studio_alfa/5_smpwzo", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
+    { caminho: "maquetes_pro/8_studio_alfa/6_nqgsjj", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
+    { caminho: "maquetes_pro/8_studio_alfa/7_nkc19l", larguras: [480, 900, 1440], largura: 1440, altura: 1920 },
+    { caminho: "maquetes_pro/8_studio_alfa/8_suttle", larguras: [480, 900, 1440], largura: 1440, altura: 958 }
+];
+
+const fotosColegioPensi = [
+    { caminho: "imagens_header/maquetes_profissionais/maquete_pro30", larguras: [480, 900, 1280], largura: 1280, altura: 1024 },
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro28", larguras: [480, 900, 960], largura: 960, altura: 1280 },
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro29", larguras: [480, 900, 960], largura: 960, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro3", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro30", larguras: [480, 900, 1280], largura: 1280, altura: 1024 },
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro31", larguras: [480, 900, 960], largura: 960, altura: 1280 },
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro32", larguras: [480, 900, 960], largura: 960, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro33", larguras: [480, 900, 960], largura: 960, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro34", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro35", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro36", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro37", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro38", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro39", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro4", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro40", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro41", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro42", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro43", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro44", larguras: [480, 900, 1280], largura: 1280, altura: 922 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro45", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro46", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro47", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro48", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
+    { caminho: "imagens_header/maquetes_profissionais/maquete_pro33", larguras: [480, 900, 960], largura: 960, altura: 1280 }
+];
+
+const fotosNutrimax = [
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro49", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro5", larguras: [480, 851], largura: 851, altura: 1280 },
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro50", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro51", larguras: [480, 851], largura: 851, altura: 1280 },
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro52", larguras: [480, 851], largura: 851, altura: 1280 },
     { caminho: "imagens_header/maquetes_profissionais/maquete_pro53", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro54", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro55", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro56", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro57", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro58", larguras: [480, 900, 1280], largura: 1280, altura: 1533 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro59", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro6", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro60", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro61", larguras: [480, 900, 1280], largura: 1280, altura: 1706 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro62", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro63", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro64", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro65", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro66", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro67", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro68", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro69", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro7", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro70", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro71", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro72", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro73", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro74", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro75", larguras: [480, 851], largura: 851, altura: 1280 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro76", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro77", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro78", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro79", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro8", larguras: [480, 900, 1280], largura: 1280, altura: 851 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro80", larguras: [480, 900, 1280], largura: 1280, altura: 1925 },
-    { caminho: "imagens_header/maquetes_profissionais/maquete_pro9", larguras: [480, 900, 1280], largura: 1280, altura: 1925 }
+    { caminho: "imagens_header/maquetes_profissionais/maquete_pro54", larguras: [480, 851], largura: 851, altura: 1280 }
 ];
 
+const pacotesMaquetesProfissionais = [
+    { titulo: "Museu da Justiça", fotos: imagePacks[6] },
+    { titulo: "Life 440", fotos: imagePacks[7] },
+    { titulo: "Centro Alimentício Maricá", fotos: fotosCentroAlimenticioMarica },
+    { titulo: "Studio Alfa", fotos: fotosStudioAlfa },
+    { titulo: "Summit Towers", fotos: imagePacks[0] },
+    { titulo: "Horto Residence", fotos: imagePacks[1] },
+    { titulo: "Ferraz Junqueira", fotos: imagePacks[2] },
+    { titulo: "Soul Ipanema", fotos: imagePacks[3] },
+    { titulo: "Privilége", fotos: imagePacks[4] },
+    { titulo: "Serena Tucuruvi", fotos: imagePacks[5] },
+    { titulo: "Colégio Pensi", fotos: fotosColegioPensi },
+    { titulo: "Nutrimax", fotos: fotosNutrimax }
+];
+
+/**
+ * Monta um elemento de imagem leve (480w AVIF/WebP) para compor cada camada da pilha.
+ */
+function criarCamadaFotoPilha(itemFoto, classeCamada, textoAlternativo, contagemFotos) {
+    const quadro = document.createElement('div');
+    quadro.className = `camada-foto ${classeCamada}`;
+
+    const figura = document.createElement('picture');
+    figura.className = 'block w-full h-full';
+
+    const fonteAvif = document.createElement('source');
+    fonteAvif.type = 'image/avif';
+    fonteAvif.srcset = `img/mobile/${itemFoto.caminho}.avif 480w`;
+    fonteAvif.sizes = '(max-width: 639px) 44vw, (max-width: 1023px) 28vw, 240px';
+
+    const fonteWebp = document.createElement('source');
+    fonteWebp.type = 'image/webp';
+    fonteWebp.srcset = `img/mobile/${itemFoto.caminho}.webp 480w`;
+    fonteWebp.sizes = '(max-width: 639px) 44vw, (max-width: 1023px) 28vw, 240px';
+
+    const imagem = document.createElement('img');
+    imagem.src = `img/mobile/${itemFoto.caminho}.webp`;
+    imagem.alt = textoAlternativo;
+    imagem.width = 480;
+    imagem.height = 480;
+    imagem.loading = 'lazy';
+    imagem.decoding = 'async';
+    imagem.draggable = false;
+    imagem.className = 'w-full h-full object-cover select-none';
+
+    figura.appendChild(fonteAvif);
+    figura.appendChild(fonteWebp);
+    figura.appendChild(imagem);
+    quadro.appendChild(figura);
+
+    if (typeof contagemFotos === 'number') {
+        const selo = document.createElement('span');
+        selo.className = 'absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[11px] font-medium text-white/95 pointer-events-none';
+        selo.textContent = `${contagemFotos} fotos`;
+        quadro.appendChild(selo);
+    }
+
+    return quadro;
+}
+
+/**
+ * Constrói uma única vez a grade de pilhas de fotos de Maquetes Profissionais.
+ */
+function montarGradePacotesPro() {
+    if (!gradePacotesPro || pacotesProMontados) return;
+
+    pacotesProMontados = true;
+    gradePacotesPro.innerHTML = '';
+
+    if (contadorPacotesPro) {
+        contadorPacotesPro.textContent = `${pacotesMaquetesProfissionais.length} projetos`;
+    }
+
+    pacotesMaquetesProfissionais.forEach((pacote, indicePacote) => {
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.dataset.indicePacotePro = String(indicePacote);
+        botao.className = 'pacote-pilha-cartao group flex flex-col items-start text-left w-full focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white rounded-xl';
+        botao.onclick = () => abrirPacoteProfissional(indicePacote, botao);
+
+        const pilha = document.createElement('div');
+        pilha.className = 'pilha-fotos';
+
+        const fotoTras1 = pacote.fotos[2] || pacote.fotos[1] || pacote.fotos[0];
+        const fotoTras2 = pacote.fotos[1] || pacote.fotos[0];
+        const fotoFrente = pacote.fotos[0];
+
+        pilha.appendChild(criarCamadaFotoPilha(fotoTras1, 'camada-tras-1', ''));
+        pilha.appendChild(criarCamadaFotoPilha(fotoTras2, 'camada-tras-2', ''));
+        pilha.appendChild(criarCamadaFotoPilha(fotoFrente, 'camada-frente', `Maquete ${pacote.titulo}`, pacote.fotos.length));
+
+        const titulo = document.createElement('p');
+        titulo.className = 'mt-3 text-white text-sm sm:text-base font-bold leading-snug tracking-tight px-0.5';
+        titulo.textContent = pacote.titulo;
+
+        botao.appendChild(pilha);
+        botao.appendChild(titulo);
+        gradePacotesPro.appendChild(botao);
+    });
+}
+
+/**
+ * Executa a animação de reagrupamento da pilha ao voltar do modal de fotos.
+ */
+function animarReagrupamentoPacotePro(indicePacote) {
+    if (indicePacote === null || indicePacote === undefined || !gradePacotesPro || prefereMovimentoReduzido()) return;
+
+    const cartao = gradePacotesPro.querySelector(`[data-indice-pacote-pro="${indicePacote}"]`);
+    const pilha = cartao ? cartao.querySelector('.pilha-fotos') : null;
+    if (!pilha) return;
+
+    pilha.classList.remove('espalhando', 'reagrupando');
+    void pilha.offsetWidth;
+    pilha.classList.add('reagrupando');
+    setTimeout(() => pilha.classList.remove('reagrupando'), 320);
+}
+
+/**
+ * Dispara a animação de espalhamento da pilha clicada e abre o modal padrão com o pacote.
+ */
+function abrirPacoteProfissional(indicePacote, elementoCartao) {
+    if (emTransicaoPacotePro) return;
+    const pacote = pacotesMaquetesProfissionais[indicePacote];
+    if (!pacote) return;
+
+    const abrirGaleria = () => {
+        emTransicaoPacotePro = false;
+        if (modalPacotesPro) {
+            modalPacotesPro.classList.add('hidden');
+            modalPacotesPro.classList.remove('flex');
+        }
+        abrirModalComPacote(pacote.fotos, {
+            retornarParaPacotesPro: true,
+            indicePacotePro: indicePacote,
+            tituloPacote: pacote.titulo
+        });
+    };
+
+    const pilha = elementoCartao ? elementoCartao.querySelector('.pilha-fotos') : null;
+    if (!pilha || prefereMovimentoReduzido()) {
+        abrirGaleria();
+        return;
+    }
+
+    emTransicaoPacotePro = true;
+    pilha.classList.remove('reagrupando');
+    pilha.classList.add('espalhando');
+
+    setTimeout(() => {
+        pilha.classList.remove('espalhando');
+        abrirGaleria();
+    }, 230);
+}
+
+function esconderModalPacotesPro() {
+    if (!modalPacotesPro) return;
+    modalPacotesPro.classList.add('hidden');
+    modalPacotesPro.classList.remove('flex');
+    document.body.style.overflow = '';
+}
+
+function abrirModalPacotesPro() {
+    if (!modalPacotesPro) return;
+    montarGradePacotesPro();
+    modalPacotesPro.classList.remove('hidden');
+    modalPacotesPro.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    history.pushState({ modalPacotesPro: true }, '');
+}
+
+function fecharModalPacotesPro() {
+    if (history.state && history.state.modalPacotesPro) {
+        history.back();
+    } else {
+        esconderModalPacotesPro();
+    }
+}
+
+if (modalPacotesPro) {
+    modalPacotesPro.addEventListener('click', (evento) => {
+        if (evento.target === modalPacotesPro || evento.target === conteudoPacotesPro) {
+            fecharModalPacotesPro();
+        }
+    });
+}
+
 function openPro2Modal() {
-    abrirModalComPacote(imagePro2);
+    abrirModalPacotesPro();
 }
 window.openPro2Modal = openPro2Modal;
+window.fecharModalPacotesPro = fecharModalPacotesPro;
 
 // ===== MODAL MAQUETES ACADÊMICAS =====
 const imageAcademica = [
@@ -729,8 +915,8 @@ const galeriaCards = [
         escala: "1:75",
         indiceModal: 5
     },
-    // Centro Alimentício Maricá e Studio Alfa ficaram ocultos; os cards abaixo
-    // ocupam as mesmas posições no carrossel, com os dois novos projetos.
+    // Centro Alimentício Maricá e Studio Alfa foram movidos para Maquetes Profissionais;
+    // os cards abaixo exibem os dois projetos atuais na galeria principal.
     {
         caminho: "maquetes_pro/9_museu_da_justica/1_dsc0141",
         larguras: [480, 900, 1440],
