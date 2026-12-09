@@ -443,7 +443,7 @@ function atualizarMiniaturaAtiva() {
         const img = quadros[i].querySelector('img');
         if (!img) continue;
         const ativo = i === indiceAtual;
-        img.className = `h-20 w-24 object-cover cursor-pointer transition-all duration-200 ${
+        img.className = `h-14 w-20 sm:h-20 sm:w-24 object-cover cursor-pointer transition-all duration-200 ${
             ativo ? 'border-2 border-white opacity-100 scale-105 shadow-lg' : 'opacity-50 hover:opacity-100'
         }`;
     }
