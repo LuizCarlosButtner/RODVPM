@@ -567,6 +567,8 @@ const galeriaCards = [
         altura: 957,
         alt: "Maquete do Museu da Justiça",
         titulo: "Museu da Justiça",
+        localidade: "Rio de Janeiro, RJ",
+        escala: "1:50",
         indiceModal: 6
     },
     {
@@ -576,6 +578,9 @@ const galeriaCards = [
         altura: 2166,
         alt: "Maquete do Life 440",
         titulo: "Life 440",
+        construtora: "INC Empreendimentos",
+        localidade: "Juiz de Fora, MG",
+        escala: "1:75",
         indiceModal: 7
     }
 ];
@@ -620,7 +625,7 @@ function inicializarCarrosselGaleria() {
                 <div>
                     <h3 class="text-white text-lg font-bold leading-tight">${cartao.titulo}</h3>
                     ${cartao.construtora ? `<p class="text-gray-300 text-xs font-light mt-1">${cartao.construtora}</p>` : ''}
-                    ${cartao.localidade ? `<p class="text-gray-400 text-xs font-light">${cartao.localidade}</p>` : ''}
+                    ${cartao.localidade ? `<p class="text-gray-400 text-xs font-light${cartao.construtora ? '' : ' mt-1'}">${cartao.localidade}</p>` : ''}
                 </div>
                 ${cartao.escala ? `<div class="flex items-center gap-1.5 mt-2">
                     <svg class="w-3.5 h-3.5 text-white/80" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
