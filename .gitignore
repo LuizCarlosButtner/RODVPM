@@ -58,3 +58,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 # <<< guardiao-github-privado
+
+# Skills locais de agentes (não publicar em repositório público)
+.agents/skills/
+skills-lock.json
