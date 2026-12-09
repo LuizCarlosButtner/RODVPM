@@ -1745,7 +1745,9 @@
     </div>
 
     <!-- Área Principal da Imagem -->
-    <div class="flex-1 relative flex justify-center items-center px-4 md:px-16 overflow-hidden">
+    <div id="areaImagemModal"
+      class="flex-1 relative flex justify-center items-center px-4 md:px-16 overflow-hidden select-none cursor-grab active:cursor-grabbing"
+      style="touch-action: pan-y;">
       <!-- Botão Voltar -->
       <button onclick="prevImage()"
         class="absolute left-4 md:left-8 p-2 rounded-full bg-black/40 hover:bg-black/60 text-white transition-colors z-10">
@@ -1758,8 +1760,8 @@
       <picture id="quadroImagemModal" class="flex justify-center items-center max-h-full max-w-full">
         <source id="fonteAvifModal" type="image/avif" srcset="" sizes="(max-width: 767px) 92vw, (max-width: 1279px) 85vw, 1200px" />
         <source id="fonteWebpModal" type="image/webp" srcset="" sizes="(max-width: 767px) 92vw, (max-width: 1279px) 85vw, 1200px" />
-        <img id="mainModalImage" src="" alt="Destaque" decoding="async"
-          class="max-h-full max-w-full object-contain shadow-2xl transition-opacity duration-300" />
+        <img id="mainModalImage" src="" alt="Destaque" decoding="async" draggable="false"
+          class="max-h-full max-w-full object-contain shadow-2xl transition-opacity duration-300 select-none" />
       </picture>
 
       <!-- Botão Avançar -->

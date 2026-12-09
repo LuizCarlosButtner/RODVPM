@@ -79,11 +79,15 @@ let indiceAtual = 0;
 let pacoteMiniaturasAtual = null;
 
 const modal = document.getElementById('galleryModal');
+const areaImagemModal = document.getElementById('areaImagemModal');
+const quadroImagemModal = document.getElementById('quadroImagemModal');
 const imagemPrincipalModal = document.getElementById('mainModalImage');
 const fonteAvifModal = document.getElementById('fonteAvifModal');
 const fonteWebpModal = document.getElementById('fonteWebpModal');
 const contadorModal = document.getElementById('modalCounter');
 const containerMiniaturas = document.getElementById('thumbnailContainer');
+
+let ignorarProximoCliqueModal = false;
 
 /**
  * Monta os srcsets AVIF/WebP e caminhos de miniatura com base nas resoluções reais do arquivo.
@@ -147,6 +151,7 @@ function openModal(packIndex) {
 }
 
 function esconderElementosModal() {
+    restaurarPosicaoQuadroModal(false);
     modal.classList.add('hidden');
     modal.classList.remove('flex');
     document.body.style.overflow = '';
@@ -167,12 +172,23 @@ window.addEventListener('popstate', () => {
 });
 
 document.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape' && !modal.classList.contains('hidden')) {
+    if (modal.classList.contains('hidden')) return;
+
+    if (evento.key === 'Escape') {
         closeModal();
+    } else if (evento.key === 'ArrowRight') {
+        nextImage();
+    } else if (evento.key === 'ArrowLeft') {
+        prevImage();
     }
 });
 
 modal.addEventListener('click', (evento) => {
+    if (ignorarProximoCliqueModal) {
+        ignorarProximoCliqueModal = false;
+        return;
+    }
+
     if (
         evento.target === modal ||
         evento.target.classList.contains('flex-1') ||
@@ -181,6 +197,161 @@ modal.addEventListener('click', (evento) => {
         closeModal();
     }
 });
+
+/**
+ * Verifica se o dispositivo prefere animações reduzidas.
+ */
+function prefereMovimentoReduzido() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * Restaura a posição e a opacidade do quadro da foto principal do modal.
+ */
+function restaurarPosicaoQuadroModal(animar = true) {
+    if (!quadroImagemModal) return;
+
+    quadroImagemModal.style.transition = animar && !prefereMovimentoReduzido()
+        ? 'transform 200ms ease-out, opacity 200ms ease-out'
+        : 'none';
+    quadroImagemModal.style.transform = '';
+    quadroImagemModal.style.opacity = '';
+}
+
+/**
+ * Anima a entrada lateral da nova foto após uma troca por deslize ou arraste.
+ */
+function animarEntradaFotoModal(deslocamentoInicial) {
+    if (!quadroImagemModal || prefereMovimentoReduzido()) return;
+
+    quadroImagemModal.style.transition = 'none';
+    quadroImagemModal.style.transform = `translate3d(${deslocamentoInicial}px, 0, 0)`;
+    quadroImagemModal.style.opacity = '0.35';
+    void quadroImagemModal.offsetWidth;
+
+    quadroImagemModal.style.transition = 'transform 220ms ease-out, opacity 220ms ease-out';
+    quadroImagemModal.style.transform = 'translate3d(0, 0, 0)';
+    quadroImagemModal.style.opacity = '1';
+}
+
+/**
+ * Configura gestos horizontais por toque ou arraste de ponteiro na área da foto do modal.
+ */
+function configurarGestosModal() {
+    if (!areaImagemModal || !quadroImagemModal) return;
+
+    let ponteiroAtivoId = null;
+    let inicioArrasteX = 0;
+    let inicioArrasteY = 0;
+    let inicioArrasteTempo = 0;
+    let direcaoArraste = null;
+    let deslocamentoArrasteX = 0;
+    let temporizadorCliqueModal = null;
+
+    const finalizarArrasteModal = (evento, cancelado) => {
+        if (evento.pointerId !== ponteiroAtivoId) return;
+
+        try {
+            if (areaImagemModal.hasPointerCapture(evento.pointerId)) {
+                areaImagemModal.releasePointerCapture(evento.pointerId);
+            }
+        } catch (_) {
+            // Ignora caso o navegador já tenha liberado a captura do ponteiro
+        }
+
+        ponteiroAtivoId = null;
+
+        if (direcaoArraste === 'horizontal') {
+            ignorarProximoCliqueModal = true;
+            if (temporizadorCliqueModal) {
+                clearTimeout(temporizadorCliqueModal);
+            }
+            temporizadorCliqueModal = setTimeout(() => {
+                ignorarProximoCliqueModal = false;
+                temporizadorCliqueModal = null;
+            }, 300);
+
+            const limiarTroca = Math.min(80, Math.max(40, areaImagemModal.clientWidth * 0.14));
+            const tempoDecorrido = performance.now() - inicioArrasteTempo;
+            const atingiuTroca = !cancelado && (
+                Math.abs(deslocamentoArrasteX) >= limiarTroca ||
+                (Math.abs(deslocamentoArrasteX) >= 24 && tempoDecorrido < 220)
+            );
+
+            if (atingiuTroca) {
+                if (deslocamentoArrasteX < 0) {
+                    nextImage();
+                    animarEntradaFotoModal(36);
+                } else {
+                    prevImage();
+                    animarEntradaFotoModal(-36);
+                }
+            } else {
+                restaurarPosicaoQuadroModal(true);
+            }
+        }
+
+        direcaoArraste = null;
+        deslocamentoArrasteX = 0;
+    };
+
+    areaImagemModal.addEventListener('pointerdown', (evento) => {
+        if (
+            modal.classList.contains('hidden') ||
+            pacoteAtual.length <= 1 ||
+            !evento.isPrimary ||
+            evento.target.closest('button') ||
+            (evento.pointerType === 'mouse' && evento.button !== 0)
+        ) {
+            return;
+        }
+
+        ponteiroAtivoId = evento.pointerId;
+        inicioArrasteX = evento.clientX;
+        inicioArrasteY = evento.clientY;
+        inicioArrasteTempo = performance.now();
+        direcaoArraste = null;
+        deslocamentoArrasteX = 0;
+    });
+
+    areaImagemModal.addEventListener('pointermove', (evento) => {
+        if (evento.pointerId !== ponteiroAtivoId) return;
+
+        const deltaX = evento.clientX - inicioArrasteX;
+        const deltaY = evento.clientY - inicioArrasteY;
+
+        if (!direcaoArraste) {
+            if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) return;
+
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                direcaoArraste = 'horizontal';
+                try {
+                    areaImagemModal.setPointerCapture(evento.pointerId);
+                } catch (_) {
+                    // Ignora caso o ponteiro já não esteja ativo
+                }
+                quadroImagemModal.style.transition = 'none';
+            } else {
+                direcaoArraste = 'vertical';
+                return;
+            }
+        }
+
+        if (direcaoArraste === 'horizontal') {
+            deslocamentoArrasteX = deltaX;
+            if (!prefereMovimentoReduzido()) {
+                quadroImagemModal.style.transform = `translate3d(${deltaX}px, 0, 0)`;
+                quadroImagemModal.style.opacity = String(Math.max(0.45, 1 - Math.abs(deltaX) / 500));
+            }
+        }
+    });
+
+    areaImagemModal.addEventListener('pointerup', (evento) => finalizarArrasteModal(evento, false));
+    areaImagemModal.addEventListener('pointercancel', (evento) => finalizarArrasteModal(evento, true));
+    areaImagemModal.addEventListener('dragstart', (evento) => evento.preventDefault());
+}
+
+configurarGestosModal();
 
 /**
  * Atualiza a imagem principal em destaque, contador e destaque da miniatura ativa.
