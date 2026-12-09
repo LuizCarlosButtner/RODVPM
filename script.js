@@ -53,24 +53,24 @@ const imagePacks = [
         { caminho: "maquetes_pro/6_serena_tucuruvi/7_epuaec", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
         { caminho: "maquetes_pro/6_serena_tucuruvi/8_trhbip", larguras: [480, 900, 1440], largura: 1440, altura: 2165 }
     ],
+    // Projetos 7 (Centro Alimentício Maricá) e 8 (Studio Alfa) foram ocultados do site.
+    // As pastas de imagens continuam em img/*/maquetes_pro/ caso precisem voltar.
     [
-        { caminho: "maquetes_pro/7_centro_alimenticio_marica/1_xbyjuw", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
-        { caminho: "maquetes_pro/7_centro_alimenticio_marica/2_dv8miz", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
-        { caminho: "maquetes_pro/7_centro_alimenticio_marica/3_nojxih", larguras: [480, 900, 1440], largura: 1440, altura: 1038 },
-        { caminho: "maquetes_pro/7_centro_alimenticio_marica/4_ksqbin", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
-        { caminho: "maquetes_pro/7_centro_alimenticio_marica/5_q2ien7", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
-        { caminho: "maquetes_pro/7_centro_alimenticio_marica/6_plgxvb", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
-        { caminho: "maquetes_pro/7_centro_alimenticio_marica/7_xvamxc", larguras: [480, 900, 1440], largura: 1440, altura: 958 }
+        { caminho: "maquetes_pro/9_museu_da_justica/1_dsc0141", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
+        { caminho: "maquetes_pro/9_museu_da_justica/2_dsc0108", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
+        { caminho: "maquetes_pro/9_museu_da_justica/3_dsc0132", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
+        { caminho: "maquetes_pro/9_museu_da_justica/4_dsc0106", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
+        { caminho: "maquetes_pro/9_museu_da_justica/5_dsc0122", larguras: [480, 900, 1440], largura: 1440, altura: 2166 },
+        { caminho: "maquetes_pro/9_museu_da_justica/6_dsc0128", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
+        { caminho: "maquetes_pro/9_museu_da_justica/7_dsc0112", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
+        { caminho: "maquetes_pro/9_museu_da_justica/8_dsc0115", larguras: [480, 900, 1440], largura: 1440, altura: 957 }
     ],
     [
-        { caminho: "maquetes_pro/8_studio_alfa/1_cyhyaa", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
-        { caminho: "maquetes_pro/8_studio_alfa/2_pl1ngo", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
-        { caminho: "maquetes_pro/8_studio_alfa/3_jznqeo", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
-        { caminho: "maquetes_pro/8_studio_alfa/4_pucpkc", larguras: [480, 900, 1440], largura: 1440, altura: 1725 },
-        { caminho: "maquetes_pro/8_studio_alfa/5_smpwzo", larguras: [480, 900, 1440], largura: 1440, altura: 958 },
-        { caminho: "maquetes_pro/8_studio_alfa/6_nqgsjj", larguras: [480, 900, 1440], largura: 1440, altura: 2165 },
-        { caminho: "maquetes_pro/8_studio_alfa/7_nkc19l", larguras: [480, 900, 1440], largura: 1440, altura: 1920 },
-        { caminho: "maquetes_pro/8_studio_alfa/8_suttle", larguras: [480, 900, 1440], largura: 1440, altura: 958 }
+        { caminho: "maquetes_pro/10_life_440/1_dsc0030", larguras: [480, 900, 1440], largura: 1440, altura: 2166 },
+        { caminho: "maquetes_pro/10_life_440/2_dsc0005", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
+        { caminho: "maquetes_pro/10_life_440/3_dsc0039", larguras: [480, 900, 1440], largura: 1440, altura: 2166 },
+        { caminho: "maquetes_pro/10_life_440/4_dsc0009", larguras: [480, 900, 1440], largura: 1440, altura: 957 },
+        { caminho: "maquetes_pro/10_life_440/5_dsc0035", larguras: [480, 900, 1440], largura: 1440, altura: 957 }
     ]
 ];
 
@@ -558,28 +558,24 @@ const galeriaCards = [
         escala: "1:75",
         indiceModal: 5
     },
+    // Centro Alimentício Maricá e Studio Alfa ficaram ocultos; os cards abaixo
+    // ocupam as mesmas posições no carrossel, com os dois novos projetos.
     {
-        caminho: "maquetes_pro/7_centro_alimenticio_marica/1_xbyjuw",
+        caminho: "maquetes_pro/9_museu_da_justica/1_dsc0141",
         larguras: [480, 900, 1440],
         largura: 1440,
-        altura: 2165,
-        alt: "Maquete Centro Alimentício",
-        titulo: "Centro Alimentício",
-        construtora: "Masterplan e BioTec Maricá",
-        localidade: "Maricá, RJ",
-        escala: "1:300",
+        altura: 957,
+        alt: "Maquete do Museu da Justiça",
+        titulo: "Museu da Justiça",
         indiceModal: 6
     },
     {
-        caminho: "maquetes_pro/8_studio_alfa/1_cyhyaa",
+        caminho: "maquetes_pro/10_life_440/1_dsc0030",
         larguras: [480, 900, 1440],
         largura: 1440,
-        altura: 2165,
-        alt: "Maquete Studio Alfa",
-        titulo: "Studio Alfa",
-        construtora: "Construtora Alfa",
-        localidade: "Manhuaçu, MG",
-        escala: "1:75",
+        altura: 2166,
+        alt: "Maquete do Life 440",
+        titulo: "Life 440",
         indiceModal: 7
     }
 ];
@@ -626,12 +622,12 @@ function inicializarCarrosselGaleria() {
                     ${cartao.construtora ? `<p class="text-gray-300 text-xs font-light mt-1">${cartao.construtora}</p>` : ''}
                     ${cartao.localidade ? `<p class="text-gray-400 text-xs font-light">${cartao.localidade}</p>` : ''}
                 </div>
-                <div class="flex items-center gap-1.5 mt-2">
+                ${cartao.escala ? `<div class="flex items-center gap-1.5 mt-2">
                     <svg class="w-3.5 h-3.5 text-white/80" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                         <use href="#icone-escala" />
                     </svg>
-                    <span class="text-white/80 text-xs font-medium">${cartao.escala || '1:50'}</span>
-                </div>
+                    <span class="text-white/80 text-xs font-medium">${cartao.escala}</span>
+                </div>` : ''}
             </div>
         `;
 
